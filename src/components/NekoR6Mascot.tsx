@@ -32,73 +32,87 @@ const AnimeEye: React.FC<{
   isLeft: boolean;
 }> = ({cx, cy, expression, isLeft}) => {
   const dir = isLeft ? 1 : -1;
-  const gradId = `irisGrad-${isLeft ? 'L' : 'R'}`;
+  const gradId = `nekoIrisGrad-${isLeft ? 'L' : 'R'}`;
   const isScream = expression === 'scream';
   const isHuss2 = expression === 'huss2';
   const isHuss1 = expression === 'huss1';
 
+  // Side-eye shift on Beat 1 ("Huss.")
+  const irisShiftX = isHuss1 ? 8 : isScream ? dir * 1.5 : 0;
+  const irisShiftY = isHuss1 ? -1 : isScream ? 2 : 0;
+
   if (isScream) {
-    // Wide-eyed panicked glossy anime eyes
     return (
       <g>
+        {/* Big wide shocked anime eye */}
         <ellipse
           cx={cx}
           cy={cy}
-          rx={27}
-          ry={30}
+          rx={29}
+          ry={33}
           fill="#FFFFFF"
           stroke={COLORS.nekoInk}
-          strokeWidth={5.5}
+          strokeWidth={5}
         />
-        {/* Iris ring shrunk for comedic panic */}
+        {/* Contracted glossy iris for dramatic HUSS shock */}
         <ellipse
-          cx={cx + dir * 2}
-          cy={cy + 2}
-          rx={14}
-          ry={16}
+          cx={cx + irisShiftX}
+          cy={cy + irisShiftY}
+          rx={14.5}
+          ry={17.5}
           fill={`url(#${gradId})`}
           stroke={COLORS.nekoInk}
           strokeWidth={2.5}
         />
-        <circle cx={cx + dir * 2} cy={cy + 2} r={6} fill={COLORS.nekoInk} />
-        {/* Crisp glossy catchlights */}
-        <circle cx={cx - 4} cy={cy - 6} r={5.5} fill="#FFFFFF" />
-        <circle cx={cx + 6} cy={cy + 9} r={2.5} fill="#FFFFFF" />
-        {/* Bold curved upper lash */}
+        <ellipse
+          cx={cx + irisShiftX}
+          cy={cy + irisShiftY + 1}
+          rx={6}
+          ry={7.5}
+          fill={COLORS.nekoInk}
+        />
+        {/* Dual anime catchlights */}
+        <circle cx={cx + irisShiftX - 5} cy={cy + irisShiftY - 7} r={5} fill="#FFFFFF" />
+        <circle cx={cx + irisShiftX + 6} cy={cy + irisShiftY + 8} r={2.6} fill="#FFFFFF" />
+
+        {/* Expressive sweeping upper eyelashes */}
         <path
-          d={`M ${cx - 29 * dir} ${cy - 6} Q ${cx} ${cy - 34} ${cx + 27 * dir} ${cy - 10}`}
+          d={`M ${cx - 31 * dir} ${cy - 8} Q ${cx} ${cy - 39} ${cx + 28 * dir} ${cy - 13}`}
           fill="none"
           stroke={COLORS.nekoInk}
           strokeWidth={7.5}
           strokeLinecap="round"
         />
-        {/* Winged lash flick */}
         <path
-          d={`M ${cx - 26 * dir} ${cy - 8} L ${cx - 35 * dir} ${cy - 15}`}
+          d={`M ${cx - 28 * dir} ${cy - 11} L ${cx - 38 * dir} ${cy - 20}`}
           stroke={COLORS.nekoInk}
           strokeWidth={5}
           strokeLinecap="round"
         />
-        {/* Lower lash tick */}
         <path
-          d={`M ${cx - 10} ${cy + 30} Q ${cx} ${cy + 32} ${cx + 10} ${cy + 30}`}
+          d={`M ${cx - 12} ${cy + 33} Q ${cx} ${cy + 36} ${cx + 12} ${cy + 33}`}
           fill="none"
           stroke={COLORS.nekoInk}
           strokeWidth={2.5}
           strokeLinecap="round"
+          opacity={0.75}
         />
       </g>
     );
   }
 
-  // Large glossy anime eye with deadpan / annoyed / angry lid cut
-  const lidY = isHuss2 ? cy - 7 : isHuss1 ? cy - 8 : cy - 10;
-  const lidTilt = isHuss2 ? 8 : isHuss1 ? 3 : 0;
-  const eyeRx = 24;
-  const eyeRy = isHuss2 ? 23 : 25;
+  // Large sparkling anime eye shape with soft lower rim
+  const eyeRx = 26;
+  const eyeRy = isHuss2 ? 25 : 27;
+  const lidY = isHuss2 ? cy - 8 : isHuss1 ? cy - 9 : cy - 10;
+  const lidTilt = isHuss2 ? 9 : isHuss1 ? 2.5 : 0;
 
   return (
     <g>
+      <clipPath id={`eyeClip-${isLeft ? 'L' : 'R'}`}>
+        <ellipse cx={cx} cy={cy + 2} rx={eyeRx - 1} ry={eyeRy - 1} />
+      </clipPath>
+
       {/* Sclera */}
       <ellipse
         cx={cx}
@@ -107,86 +121,106 @@ const AnimeEye: React.FC<{
         ry={eyeRy}
         fill="#FFFFFF"
         stroke={COLORS.nekoInk}
-        strokeWidth={4}
+        strokeWidth={3.6}
       />
-      {/* Glossy vertical-oval iris */}
-      <ellipse
-        cx={cx}
-        cy={cy + 5}
-        rx={17.5}
-        ry={20.5}
-        fill={`url(#${gradId})`}
-      />
-      {/* Deep upper pupil */}
-      <ellipse
-        cx={cx}
-        cy={cy + 4}
-        rx={8.5}
-        ry={10.5}
-        fill={COLORS.nekoInk}
-      />
-      {/* Bottom iris crescent glow */}
-      <path
-        d={`M ${cx - 11} ${cy + 16} Q ${cx} ${cy + 25} ${cx + 11} ${cy + 16}`}
-        fill="none"
-        stroke="#FFD6E8"
-        strokeWidth={4.5}
-        strokeLinecap="round"
-        opacity={0.9}
-      />
-      {/* Big shiny anime highlights */}
-      <ellipse
-        cx={cx - 6}
-        cy={cy - 1}
-        rx={5.5}
-        ry={6.5}
-        fill="#FFFFFF"
-        transform={`rotate(-18, ${cx - 6}, ${cy - 1})`}
-      />
-      <circle cx={cx + 7.5} cy={cy + 13} r={3} fill="#FFFFFF" opacity={0.95} />
 
-      {/* Heavy deadpan/annoyed upper eyelid mask */}
+      <g clipPath={`url(#eyeClip-${isLeft ? 'L' : 'R'})`}>
+        {/* Subtle upper sclera shadow for anime depth */}
+        <rect
+          x={cx - eyeRx - 4}
+          y={cy - eyeRy}
+          width={(eyeRx + 4) * 2}
+          height={14}
+          fill="#E8D8EE"
+          opacity={0.7}
+        />
+
+        {/* Large glossy iris */}
+        <ellipse
+          cx={cx + irisShiftX}
+          cy={cy + 6 + irisShiftY}
+          rx={18.5}
+          ry={22}
+          fill={`url(#${gradId})`}
+        />
+        {/* Deep pupil */}
+        <ellipse
+          cx={cx + irisShiftX}
+          cy={cy + 5 + irisShiftY}
+          rx={9}
+          ry={11}
+          fill={COLORS.nekoInk}
+        />
+        {/* Luminous lower crescent reflection */}
+        <path
+          d={`M ${cx + irisShiftX - 11} ${cy + 18 + irisShiftY} Q ${cx + irisShiftX} ${cy + 27 + irisShiftY} ${cx + irisShiftX + 11} ${cy + 18 + irisShiftY}`}
+          fill="none"
+          stroke="#FFE1EE"
+          strokeWidth={5}
+          strokeLinecap="round"
+          opacity={0.95}
+        />
+        {/* Tiny side-sparkle */}
+        <circle
+          cx={cx + irisShiftX + 8.5}
+          cy={cy + 12 + irisShiftY}
+          r={3.2}
+          fill="#FFFFFF"
+        />
+        {/* Big primary white catchlight */}
+        <ellipse
+          cx={cx + irisShiftX - 7}
+          cy={cy - 1 + irisShiftY}
+          rx={6.2}
+          ry={7.4}
+          fill="#FFFFFF"
+          transform={`rotate(-18, ${cx + irisShiftX - 7}, ${cy - 1 + irisShiftY})`}
+        />
+      </g>
+
+      {/* Upper eyelid cut (deadpan flat -> slight side-eye droop -> angled angry) */}
       <path
-        d={`M ${cx - eyeRx - 4} ${cy - eyeRy - 10} L ${cx + eyeRx + 4} ${cy - eyeRy - 10} L ${cx + eyeRx + 4} ${lidY + dir * lidTilt} L ${cx - eyeRx - 4} ${lidY - dir * lidTilt} Z`}
+        d={`M ${cx - eyeRx - 6} ${cy - eyeRy - 12} L ${cx + eyeRx + 6} ${cy - eyeRy - 12} L ${cx + eyeRx + 6} ${lidY + dir * lidTilt} Q ${cx} ${lidY - 3} ${cx - eyeRx - 6} ${lidY - dir * lidTilt} Z`}
         fill={COLORS.nekoSkin}
       />
 
-      {/* Thick expressive anime eyelash line + outer wing flick */}
+      {/* Curved dark upper eyelashes with anime wing ticks */}
       <path
-        d={`M ${cx - (eyeRx + 2) * dir} ${lidY - lidTilt} Q ${cx} ${lidY - 3} ${cx + (eyeRx + 1) * dir} ${lidY + lidTilt}`}
+        d={`M ${cx - (eyeRx + 3) * dir} ${lidY - lidTilt} Q ${cx} ${lidY - 5} ${cx + (eyeRx + 2) * dir} ${lidY + lidTilt}`}
         fill="none"
         stroke={COLORS.nekoInk}
-        strokeWidth={isHuss2 ? 8 : 7}
+        strokeWidth={isHuss2 ? 8.2 : 7.2}
         strokeLinecap="round"
       />
       <path
-        d={`M ${cx - (eyeRx + 1) * dir} ${lidY - lidTilt} L ${cx - (eyeRx + 9) * dir} ${lidY - lidTilt - 6}`}
+        d={`M ${cx - (eyeRx + 1) * dir} ${lidY - lidTilt - 1} L ${cx - (eyeRx + 11) * dir} ${lidY - lidTilt - 9}`}
         stroke={COLORS.nekoInk}
         strokeWidth={5}
         strokeLinecap="round"
       />
       <path
-        d={`M ${cx - (eyeRx - 2) * dir} ${lidY - lidTilt + 5} L ${cx - (eyeRx + 5) * dir} ${lidY - lidTilt + 2}`}
+        d={`M ${cx - (eyeRx - 2) * dir} ${lidY - lidTilt + 5} L ${cx - (eyeRx + 7) * dir} ${lidY - lidTilt + 1}`}
         stroke={COLORS.nekoInk}
         strokeWidth={3.2}
         strokeLinecap="round"
       />
-      {/* Subtle bottom rim */}
+      {/* Soft lower lash line */}
       <path
-        d={`M ${cx - 12} ${cy + eyeRy + 2} Q ${cx} ${cy + eyeRy + 4} ${cx + 12} ${cy + eyeRy + 2}`}
+        d={`M ${cx - 13} ${cy + eyeRy + 2} Q ${cx} ${cy + eyeRy + 5} ${cx + 13} ${cy + eyeRy + 2}`}
         fill="none"
         stroke={COLORS.nekoInk}
         strokeWidth={2.5}
         strokeLinecap="round"
-        opacity={0.7}
+        opacity={0.65}
       />
     </g>
   );
 };
 
 /**
- * Polished anime-inspired female Roblox R6 cat-girl mascot
- * with rigid hinged limbs for crisp pose-to-pose meme motion.
+ * Unmistakable anime cat-girl mascot (stylized/blocky enough for Roblox meme shorts).
+ * Built from scratch with narrower shoulders, waist taper, pastel-pink/cream sailor top,
+ * pleated dark-navy skirt, thigh-high socks, flowing cel-shaded hair, and prominent cat ears.
  */
 export const NekoR6Mascot: React.FC<NekoR6MascotProps> = ({pose}) => {
   const {
@@ -219,59 +253,63 @@ export const NekoR6Mascot: React.FC<NekoR6MascotProps> = ({pose}) => {
       style={{overflow: 'visible', display: 'block'}}
     >
       <defs>
-        <linearGradient id="irisGrad-L" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="nekoIrisGrad-L" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={COLORS.nekoEyeTop} />
-          <stop offset="55%" stopColor={COLORS.nekoEyeMid} />
+          <stop offset="52%" stopColor={COLORS.nekoEyeMid} />
           <stop offset="100%" stopColor={COLORS.nekoEyeBottom} />
         </linearGradient>
-        <linearGradient id="irisGrad-R" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="nekoIrisGrad-R" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={COLORS.nekoEyeTop} />
-          <stop offset="55%" stopColor={COLORS.nekoEyeMid} />
+          <stop offset="52%" stopColor={COLORS.nekoEyeMid} />
           <stop offset="100%" stopColor={COLORS.nekoEyeBottom} />
         </linearGradient>
-        <linearGradient id="earInnerGrad" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="nekoHairGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={COLORS.nekoHairMid} />
+          <stop offset="55%" stopColor={COLORS.nekoHair} />
+          <stop offset="100%" stopColor={COLORS.nekoHairDark} />
+        </linearGradient>
+        <linearGradient id="nekoEarPink" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={COLORS.nekoEarInnerDeep} />
           <stop offset="100%" stopColor={COLORS.nekoEarInner} />
         </linearGradient>
-        <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#4A3550" />
-          <stop offset="60%" stopColor={COLORS.nekoHair} />
-          <stop offset="100%" stopColor={COLORS.nekoHairDark} />
+        <linearGradient id="nekoCardigan" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFC8DA" />
+          <stop offset="100%" stopColor={COLORS.nekoSailorPink} />
         </linearGradient>
-        <linearGradient id="hoodieGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#FFC7DA" />
-          <stop offset="100%" stopColor={COLORS.nekoHoodie} />
-        </linearGradient>
-        <linearGradient id="skirtGrad" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="nekoSkirtFill" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={COLORS.nekoSkirt} />
-          <stop offset="100%" stopColor={COLORS.nekoSkirtShade} />
+          <stop offset="100%" stopColor={COLORS.nekoSkirtDark} />
         </linearGradient>
-        <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor={COLORS.nekoBlush} stopOpacity={isScream ? 0.8 : isHuss2 ? 0.65 : 0.48} />
+        <radialGradient id="nekoCheekBlush" cx="50%" cy="50%" r="50%">
+          <stop
+            offset="0%"
+            stopColor={COLORS.nekoBlush}
+            stopOpacity={isScream ? 0.88 : isHuss2 ? 0.72 : 0.56}
+          />
           <stop offset="100%" stopColor={COLORS.nekoBlush} stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      {/* Soft ground contact shadow */}
+      {/* Ground contact shadow */}
       <ellipse
         cx={280}
-        cy={732}
-        rx={isScream ? 168 : 138}
-        ry={20}
-        fill="rgba(22, 14, 24, 0.3)"
+        cy={734}
+        rx={isScream ? 158 : 132}
+        ry={18}
+        fill="rgba(22, 13, 25, 0.28)"
       />
 
-      {/* Whole rig squash/stretch anchored at feet */}
+      {/* Rig root anchored at feet for squash/stretch */}
       <g
-        transform={`translate(280, 726) scale(${squashX}, ${squashY}) translate(-280, -726)`}
+        transform={`translate(280, 728) scale(${squashX}, ${squashY}) translate(-280, -728)`}
       >
         {/* Graceful curved fluffy cat tail behind body */}
-        <g transform={`translate(0, ${breathY}) rotate(${tailSwayDeg}, 342, 488)`}>
+        <g transform={`translate(0, ${breathY}) rotate(${tailSwayDeg}, 332, 488)`}>
           <path
             d={
               isScream
-                ? 'M 338 486 C 420 450, 488 398, 492 310 C 495 270, 468 258, 460 282'
-                : 'M 338 492 C 414 494, 462 454, 474 398 C 482 362, 460 338, 444 352'
+                ? 'M 332 490 C 414 456, 488 398, 496 304 C 500 264, 474 248, 464 276'
+                : 'M 332 496 C 412 500, 466 458, 478 398 C 486 356, 462 332, 444 348'
             }
             fill="none"
             stroke={COLORS.nekoInk}
@@ -281,20 +319,20 @@ export const NekoR6Mascot: React.FC<NekoR6MascotProps> = ({pose}) => {
           <path
             d={
               isScream
-                ? 'M 338 486 C 420 450, 488 398, 492 310 C 495 270, 468 258, 460 282'
-                : 'M 338 492 C 414 494, 462 454, 474 398 C 482 362, 460 338, 444 352'
+                ? 'M 332 490 C 414 456, 488 398, 496 304 C 500 264, 474 248, 464 276'
+                : 'M 332 496 C 412 500, 466 458, 478 398 C 486 356, 462 332, 444 348'
             }
             fill="none"
-            stroke="url(#hairGrad)"
+            stroke="url(#nekoHairGrad)"
             strokeWidth={22}
             strokeLinecap="round"
           />
-          {/* Cream-pink tail tip puff */}
+          {/* Soft cream-pink tip */}
           <path
             d={
               isScream
-                ? 'M 489 322 C 495 280, 474 260, 460 282'
-                : 'M 473 402 C 482 364, 460 338, 444 352'
+                ? 'M 493 316 C 500 272, 478 250, 464 276'
+                : 'M 477 402 C 486 360, 462 332, 444 348'
             }
             fill="none"
             stroke={COLORS.nekoEarTuft}
@@ -303,340 +341,364 @@ export const NekoR6Mascot: React.FC<NekoR6MascotProps> = ({pose}) => {
           />
         </g>
 
-        {/* Left Leg (slim R6 block with thigh-high white sock + Mary Jane shoe) */}
-        <g transform={`rotate(${leftLegDeg}, 238, 514)`}>
+        {/* Left Leg (slim feminine proportions + thigh-high socks + Mary Jane shoes) */}
+        <g transform={`rotate(${leftLegDeg}, 244, 520)`}>
           <rect
-            x={204}
+            x={216}
             y={506}
-            width={68}
+            width={58}
             height={216}
-            rx={10}
+            rx={14}
             fill={COLORS.nekoSkin}
             stroke={COLORS.nekoInk}
-            strokeWidth={6}
+            strokeWidth={5.5}
           />
-          {/* Thigh-high white sock */}
+          {/* Thigh-high cream-white sock */}
+          <rect x={218.5} y={576} width={53} height={114} fill={COLORS.nekoSock} />
+          {/* Double navy & pastel-pink top stripes */}
+          <rect x={218.5} y={584} width={53} height={8} fill={COLORS.nekoSockStripe} />
+          <rect x={218.5} y={596} width={53} height={6} fill={COLORS.nekoSkirtTrim} />
           <rect
-            x={207}
-            y={580}
-            width={62}
-            height={110}
-            fill={COLORS.nekoSock}
-          />
-          {/* Pink sock stripe trim */}
-          <rect x={207} y={588} width={62} height={9} fill={COLORS.nekoSkirtTrim} />
-          <rect x={207} y={602} width={62} height={5} fill={COLORS.nekoSkirtTrim} />
-          {/* Outer ink line over sock edge */}
-          <rect
-            x={204}
+            x={216}
             y={506}
-            width={68}
+            width={58}
             height={216}
-            rx={10}
+            rx={14}
             fill="none"
             stroke={COLORS.nekoInk}
-            strokeWidth={6}
+            strokeWidth={5.5}
           />
-          {/* Mary Jane shoe */}
+          {/* Cute Mary Jane shoe */}
           <rect
-            x={202}
+            x={212}
             y={682}
-            width={72}
+            width={64}
             height={42}
-            rx={10}
+            rx={13}
             fill={COLORS.nekoShoe}
             stroke={COLORS.nekoInk}
             strokeWidth={5.5}
           />
-          <rect x={206} y={712} width={64} height={9} rx={3} fill={COLORS.nekoShoeAccent} />
-          <rect x={209} y={688} width={58} height={7} rx={3} fill={COLORS.nekoShoeAccent} />
-          <circle cx={260} cy={691} r={3.5} fill={COLORS.nekoBell} />
+          <rect x={216} y={712} width={56} height={8} rx={3} fill={COLORS.nekoShoeAccent} />
+          <rect x={220} y={688} width={48} height={6} rx={3} fill={COLORS.nekoShoeAccent} />
+          <circle cx={263} cy={691} r={3.2} fill={COLORS.nekoBell} />
         </g>
 
         {/* Right Leg */}
-        <g transform={`rotate(${rightLegDeg}, 322, 514)`}>
-          <rect
-            x={288}
-            y={506}
-            width={68}
-            height={216}
-            rx={10}
-            fill={COLORS.nekoSkin}
-            stroke={COLORS.nekoInk}
-            strokeWidth={6}
-          />
-          <rect
-            x={291}
-            y={580}
-            width={62}
-            height={110}
-            fill={COLORS.nekoSock}
-          />
-          <rect x={291} y={588} width={62} height={9} fill={COLORS.nekoSkirtTrim} />
-          <rect x={291} y={602} width={62} height={5} fill={COLORS.nekoSkirtTrim} />
-          <rect
-            x={288}
-            y={506}
-            width={68}
-            height={216}
-            rx={10}
-            fill="none"
-            stroke={COLORS.nekoInk}
-            strokeWidth={6}
-          />
+        <g transform={`rotate(${rightLegDeg}, 316, 520)`}>
           <rect
             x={286}
+            y={506}
+            width={58}
+            height={216}
+            rx={14}
+            fill={COLORS.nekoSkin}
+            stroke={COLORS.nekoInk}
+            strokeWidth={5.5}
+          />
+          <rect x={288.5} y={576} width={53} height={114} fill={COLORS.nekoSock} />
+          <rect x={288.5} y={584} width={53} height={8} fill={COLORS.nekoSockStripe} />
+          <rect x={288.5} y={596} width={53} height={6} fill={COLORS.nekoSkirtTrim} />
+          <rect
+            x={286}
+            y={506}
+            width={58}
+            height={216}
+            rx={14}
+            fill="none"
+            stroke={COLORS.nekoInk}
+            strokeWidth={5.5}
+          />
+          <rect
+            x={284}
             y={682}
-            width={72}
+            width={64}
             height={42}
-            rx={10}
+            rx={13}
             fill={COLORS.nekoShoe}
             stroke={COLORS.nekoInk}
             strokeWidth={5.5}
           />
-          <rect x={290} y={712} width={64} height={9} rx={3} fill={COLORS.nekoShoeAccent} />
-          <rect x={293} y={688} width={58} height={7} rx={3} fill={COLORS.nekoShoeAccent} />
-          <circle cx={300} cy={691} r={3.5} fill={COLORS.nekoBell} />
+          <rect x={288} y={712} width={56} height={8} rx={3} fill={COLORS.nekoShoeAccent} />
+          <rect x={292} y={688} width={48} height={6} rx={3} fill={COLORS.nekoShoeAccent} />
+          <circle cx={297} cy={691} r={3.2} fill={COLORS.nekoBell} />
         </g>
 
-        {/* Upper body pivot at waist */}
-        <g transform={`translate(0, ${breathY}) rotate(${torsoRotateDeg}, 280, 492)`}>
-          {/* Long flowing back hair cascading behind torso */}
-          <g transform={`rotate(${hairSwayDeg}, 280, 180)`}>
+        {/* Upper Body (narrower shoulders + waist taper) */}
+        <g transform={`translate(0, ${breathY}) rotate(${torsoRotateDeg}, 280, 488)`}>
+          {/* Long flowing anime back hair cascading past the waist */}
+          <g transform={`rotate(${hairSwayDeg}, 280, 170)`}>
             <path
-              d="M 164 150 Q 134 260 128 386 Q 126 456 154 504 L 182 478 L 200 518 L 242 496 L 280 514 L 318 496 L 360 518 L 378 478 L 406 504 Q 434 456 432 386 Q 426 260 396 150 Z"
-              fill="url(#hairGrad)"
+              d="M 164 140 Q 124 260 118 408 Q 116 490 144 548 L 174 514 L 194 558 L 234 528 L 280 546 L 326 528 L 366 558 L 386 514 L 416 548 Q 444 490 442 408 Q 436 260 396 140 Z"
+              fill="url(#nekoHairGrad)"
               stroke={COLORS.nekoInk}
               strokeWidth={7}
               strokeLinejoin="round"
             />
-            {/* Soft back hair sheen streaks */}
+            {/* Cel-shaded flowing back hair highlight arcs */}
             <path
-              d="M 164 250 Q 152 340 156 438"
+              d="M 156 260 Q 142 360 148 470"
               fill="none"
               stroke={COLORS.nekoHairHighlight}
-              strokeWidth={6}
+              strokeWidth={7}
               strokeLinecap="round"
-              opacity={0.35}
+              opacity={0.34}
             />
             <path
-              d="M 396 250 Q 408 340 404 438"
+              d="M 404 260 Q 418 360 412 470"
               fill="none"
               stroke={COLORS.nekoHairHighlight}
-              strokeWidth={6}
+              strokeWidth={7}
               strokeLinecap="round"
-              opacity={0.35}
+              opacity={0.34}
             />
           </g>
 
-          {/* Left Arm (slim feminine R6 sleeve + pastel cuff + dainty hand) */}
-          <g transform={`rotate(${leftArmDeg}, 186, 306)`}>
+          {/* Left Arm (narrower graceful shoulder placement & soft pastel cardigan sleeve) */}
+          <g transform={`rotate(${leftArmDeg}, 202, 312)`}>
             <rect
-              x={124}
-              y={290}
-              width={66}
-              height={196}
-              rx={16}
-              fill="url(#hoodieGrad)"
+              x={148}
+              y={294}
+              width={58}
+              height={186}
+              rx={18}
+              fill="url(#nekoCardigan)"
               stroke={COLORS.nekoInk}
-              strokeWidth={6}
+              strokeWidth={5.5}
             />
-            {/* Cuff shading & white lace stripe */}
-            <rect x={127} y={422} width={60} height={18} fill={COLORS.nekoHoodieShade} />
-            <rect x={127} y={432} width={60} height={9} fill={COLORS.nekoHoodieAccent} />
-            {/* Hand */}
+            {/* Cream sailor cuff with pink stripe */}
+            <rect x={150.5} y={406} width={53} height={36} fill={COLORS.nekoSailorCream} />
+            <rect x={150.5} y={415} width={53} height={6} fill={COLORS.nekoSailorPinkDeep} />
+            <rect x={150.5} y={427} width={53} height={4} fill={COLORS.nekoSkirt} />
             <rect
-              x={130}
-              y={442}
-              width={54}
-              height={42}
-              rx={12}
+              x={148}
+              y={294}
+              width={58}
+              height={186}
+              rx={18}
+              fill="none"
+              stroke={COLORS.nekoInk}
+              strokeWidth={5.5}
+            />
+            {/* Dainty hand */}
+            <rect
+              x={154}
+              y={440}
+              width={46}
+              height={38}
+              rx={14}
               fill={COLORS.nekoSkin}
               stroke={COLORS.nekoInk}
-              strokeWidth={5}
+              strokeWidth={4.5}
             />
           </g>
 
           {/* Right Arm */}
-          <g transform={`rotate(${rightArmDeg}, 374, 306)`}>
+          <g transform={`rotate(${rightArmDeg}, 358, 312)`}>
             <rect
-              x={370}
-              y={290}
-              width={66}
-              height={196}
-              rx={16}
-              fill="url(#hoodieGrad)"
+              x={354}
+              y={294}
+              width={58}
+              height={186}
+              rx={18}
+              fill="url(#nekoCardigan)"
               stroke={COLORS.nekoInk}
-              strokeWidth={6}
+              strokeWidth={5.5}
             />
-            <rect x={373} y={422} width={60} height={18} fill={COLORS.nekoHoodieShade} />
-            <rect x={373} y={432} width={60} height={9} fill={COLORS.nekoHoodieAccent} />
+            <rect x={356.5} y={406} width={53} height={36} fill={COLORS.nekoSailorCream} />
+            <rect x={356.5} y={415} width={53} height={6} fill={COLORS.nekoSailorPinkDeep} />
+            <rect x={356.5} y={427} width={53} height={4} fill={COLORS.nekoSkirt} />
             <rect
-              x={376}
-              y={442}
-              width={54}
-              height={42}
-              rx={12}
+              x={354}
+              y={294}
+              width={58}
+              height={186}
+              rx={18}
+              fill="none"
+              stroke={COLORS.nekoInk}
+              strokeWidth={5.5}
+            />
+            <rect
+              x={360}
+              y={440}
+              width={46}
+              height={38}
+              rx={14}
               fill={COLORS.nekoSkin}
               stroke={COLORS.nekoInk}
-              strokeWidth={5}
+              strokeWidth={4.5}
             />
           </g>
 
-          {/* Feminine tapered torso block (cute cropped pastel hoodie + white blouse) */}
+          {/* Fitted pastel-pink/cream cropped sailor neko torso with soft waist taper */}
           <path
-            d="M 196 290 L 364 290 L 352 462 L 208 462 Z"
-            fill="url(#hoodieGrad)"
+            d="M 206 292 L 354 292 Q 348 378 338 456 L 222 456 Q 212 378 206 292 Z"
+            fill={COLORS.nekoSailorCream}
             stroke={COLORS.nekoInk}
-            strokeWidth={6.5}
+            strokeWidth={6}
             strokeLinejoin="round"
           />
-          {/* White blouse front panel */}
-          <polygon
-            points="242,293 318,293 310,458 250,458"
-            fill={COLORS.nekoBlouse}
+          {/* Open pastel-pink cropped cardigan sides */}
+          <path
+            d="M 206 292 L 246 292 L 244 452 L 222 452 Q 212 376 206 292 Z"
+            fill="url(#nekoCardigan)"
             stroke={COLORS.nekoInk}
-            strokeWidth={4}
+            strokeWidth={4.5}
+            strokeLinejoin="round"
           />
-          {/* Cute pastel chest bow */}
-          <g transform="translate(280, 338)">
+          <path
+            d="M 354 292 L 314 292 L 316 452 L 338 452 Q 348 376 354 292 Z"
+            fill="url(#nekoCardigan)"
+            stroke={COLORS.nekoInk}
+            strokeWidth={4.5}
+            strokeLinejoin="round"
+          />
+
+          {/* Classic sailor flap collar (cream with pink & navy border) */}
+          <path
+            d="M 202 292 L 358 292 L 334 344 L 280 358 L 226 344 Z"
+            fill={COLORS.nekoSailorCream}
+            stroke={COLORS.nekoInk}
+            strokeWidth={5}
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 218 298 L 234 336 L 280 348 L 326 336 L 342 298"
+            fill="none"
+            stroke={COLORS.nekoSailorPinkDeep}
+            strokeWidth={5.5}
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 227 301 L 239 330 L 280 340 L 321 330 L 333 301"
+            fill="none"
+            stroke={COLORS.nekoSkirt}
+            strokeWidth={2.5}
+            strokeLinejoin="round"
+            opacity={0.75}
+          />
+
+          {/* Soft collar ribbon bow */}
+          <g transform="translate(280, 342)">
             <polygon
-              points="0,0 -30,-16 -28,16"
-              fill={COLORS.nekoSkirtTrim}
+              points="0,0 -34,-15 -31,18"
+              fill={COLORS.nekoRibbon}
               stroke={COLORS.nekoInk}
               strokeWidth={4}
               strokeLinejoin="round"
             />
             <polygon
-              points="0,0 30,-16 28,16"
-              fill={COLORS.nekoSkirtTrim}
+              points="0,0 34,-15 31,18"
+              fill={COLORS.nekoRibbon}
               stroke={COLORS.nekoInk}
               strokeWidth={4}
               strokeLinejoin="round"
             />
+            {/* Bow tails */}
             <polygon
-              points="-4,4 -18,34 -4,26"
-              fill={COLORS.nekoHoodieShade}
+              points="-4,6 -20,44 -4,35"
+              fill={COLORS.nekoRibbonDeep}
               stroke={COLORS.nekoInk}
               strokeWidth={3.5}
+              strokeLinejoin="round"
             />
             <polygon
-              points="4,4 18,34 4,26"
-              fill={COLORS.nekoHoodieShade}
+              points="4,6 20,44 4,35"
+              fill={COLORS.nekoRibbonDeep}
               stroke={COLORS.nekoInk}
               strokeWidth={3.5}
+              strokeLinejoin="round"
             />
             <circle
               cx={0}
               cy={0}
-              r={9}
-              fill="#FFFFFF"
+              r={9.5}
+              fill={COLORS.nekoRibbon}
               stroke={COLORS.nekoInk}
               strokeWidth={4}
             />
           </g>
 
-          {/* Hoodie drawstrings */}
-          <line x1={258} y1={314} x2={256} y2={382} stroke={COLORS.nekoBlouse} strokeWidth={4} strokeLinecap="round" />
-          <line x1={302} y1={314} x2={304} y2={382} stroke={COLORS.nekoBlouse} strokeWidth={4} strokeLinecap="round" />
-
-          {/* Fitted cropped hem accent */}
-          <path
-            d="M 206 446 L 354 446"
-            stroke={COLORS.nekoHoodieShade}
-            strokeWidth={8}
-          />
-
-          {/* Cute pleated skirt */}
+          {/* Pleated dark-navy / charcoal skirt */}
           <g>
             <path
-              d="M 204 454 L 356 454 L 392 552 L 168 552 Z"
-              fill="url(#skirtGrad)"
+              d="M 218 450 L 342 450 L 386 558 L 174 558 Z"
+              fill="url(#nekoSkirtFill)"
               stroke={COLORS.nekoInk}
-              strokeWidth={6.5}
+              strokeWidth={6}
               strokeLinejoin="round"
             />
-            {/* Crisp pink hem stripe */}
-            <path
-              d="M 176 532 L 384 532"
-              stroke={COLORS.nekoSkirtTrim}
-              strokeWidth={8}
-            />
-            <path
-              d="M 171 544 L 389 544"
-              stroke="#FFFFFF"
-              strokeWidth={4}
-              opacity={0.9}
-            />
-            {/* Pleat lines */}
-            <line x1={232} y1={456} x2={212} y2={550} stroke={COLORS.nekoInk} strokeWidth={4} opacity={0.55} />
-            <line x1={264} y1={456} x2={256} y2={550} stroke={COLORS.nekoInk} strokeWidth={4} opacity={0.55} />
-            <line x1={296} y1={456} x2={304} y2={550} stroke={COLORS.nekoInk} strokeWidth={4} opacity={0.55} />
-            <line x1={328} y1={456} x2={348} y2={550} stroke={COLORS.nekoInk} strokeWidth={4} opacity={0.55} />
-            {/* Waistband */}
+            {/* Pleat shadows */}
+            <line x1={240} y1={454} x2={212} y2={556} stroke="#141624" strokeWidth={5} opacity={0.75} />
+            <line x1={266} y1={454} x2={255} y2={556} stroke="#141624" strokeWidth={4.5} opacity={0.65} />
+            <line x1={294} y1={454} x2={305} y2={556} stroke="#141624" strokeWidth={4.5} opacity={0.65} />
+            <line x1={320} y1={454} x2={348} y2={556} stroke="#141624" strokeWidth={5} opacity={0.75} />
+            {/* Crisp pink & cream hem trim */}
+            <line x1={182} y1={536} x2={378} y2={536} stroke={COLORS.nekoSkirtTrim} strokeWidth={7} />
+            <line x1={177} y1={548} x2={383} y2={548} stroke={COLORS.nekoSailorCream} strokeWidth={4} />
+            {/* Fitted waistband */}
             <rect
-              x={204}
-              y={446}
-              width={152}
+              x={216}
+              y={442}
+              width={128}
               height={18}
               rx={5}
-              fill={COLORS.nekoChoker}
+              fill={COLORS.nekoSkirtDark}
               stroke={COLORS.nekoInk}
               strokeWidth={5}
             />
           </g>
 
-          {/* Neck & Bell Choker Collar */}
+          {/* Slender Neck + Bell Choker Collar */}
           <rect
-            x={260}
+            x={262}
             y={266}
-            width={40}
+            width={36}
             height={32}
             fill={COLORS.nekoSkin}
             stroke={COLORS.nekoInk}
-            strokeWidth={5}
+            strokeWidth={4.5}
           />
           <rect
             x={252}
             y={278}
             width={56}
-            height={16}
+            height={14}
             rx={6}
-            fill={COLORS.nekoChoker}
+            fill={COLORS.nekoSkirtDark}
             stroke={COLORS.nekoInk}
             strokeWidth={4}
           />
-          {/* Tiny golden cat bell */}
           <circle
             cx={280}
             cy={301}
-            r={13}
+            r={12.5}
             fill={COLORS.nekoBell}
             stroke={COLORS.nekoInk}
-            strokeWidth={4.5}
+            strokeWidth={4.2}
           />
-          <circle cx={275} cy={296} r={3.5} fill="#FFF7C2" />
-          <line x1={270} y1={303} x2={290} y2={303} stroke={COLORS.nekoBellShade} strokeWidth={3} />
-          <circle cx={280} cy={305} r={2.8} fill={COLORS.nekoInk} />
+          <circle cx={275.5} cy={296.5} r={3.2} fill="#FFF8CC" />
+          <line x1={270} y1={303} x2={290} y2={303} stroke={COLORS.nekoBellShade} strokeWidth={2.5} />
+          <circle cx={280} cy={305} r={2.6} fill={COLORS.nekoInk} />
 
-          {/* R6 Head Block & Expressive Anime Cat-Girl Face */}
+          {/* Soft Anime Cat-Girl Head & Prominent Ears */}
           <g transform={`translate(0, ${headShiftY}) rotate(${headRotateDeg}, 280, 266)`}>
-            {/* Left Sleek Cat Ear with inner pink & fluffy tuft */}
-            <g transform={`rotate(${leftEarDeg}, 208, 102)`}>
+            {/* Left Prominent Pointed Cat Ear */}
+            <g transform={`rotate(${leftEarDeg}, 202, 102)`}>
               <path
-                d="M 168 118 Q 166 56 184 10 Q 228 42 252 96 Z"
-                fill="url(#hairGrad)"
+                d="M 156 126 Q 150 54 176 -6 Q 226 32 256 96 Z"
+                fill="url(#nekoHairGrad)"
                 stroke={COLORS.nekoInk}
                 strokeWidth={7}
                 strokeLinejoin="round"
               />
               <path
-                d="M 183 102 Q 182 60 192 28 Q 220 52 238 92 Z"
-                fill="url(#earInnerGrad)"
+                d="M 173 108 Q 170 60 186 18 Q 218 46 240 92 Z"
+                fill="url(#nekoEarPink)"
               />
-              {/* Soft inner ear fur tuft */}
+              {/* Soft inner cream ear tufts */}
               <path
-                d="M 188 100 Q 194 74 206 86 Q 214 70 222 92"
+                d="M 178 106 Q 186 72 200 88 Q 210 66 222 96"
                 fill={COLORS.nekoEarTuft}
                 stroke={COLORS.nekoEarTuft}
                 strokeWidth={4}
@@ -644,21 +706,21 @@ export const NekoR6Mascot: React.FC<NekoR6MascotProps> = ({pose}) => {
               />
             </g>
 
-            {/* Right Sleek Cat Ear */}
-            <g transform={`rotate(${rightEarDeg}, 352, 102)`}>
+            {/* Right Prominent Pointed Cat Ear */}
+            <g transform={`rotate(${rightEarDeg}, 358, 102)`}>
               <path
-                d="M 392 118 Q 394 56 376 10 Q 332 42 308 96 Z"
-                fill="url(#hairGrad)"
+                d="M 404 126 Q 410 54 384 -6 Q 334 32 304 96 Z"
+                fill="url(#nekoHairGrad)"
                 stroke={COLORS.nekoInk}
                 strokeWidth={7}
                 strokeLinejoin="round"
               />
               <path
-                d="M 377 102 Q 378 60 368 28 Q 340 52 322 92 Z"
-                fill="url(#earInnerGrad)"
+                d="M 387 108 Q 390 60 374 18 Q 342 46 320 92 Z"
+                fill="url(#nekoEarPink)"
               />
               <path
-                d="M 372 100 Q 366 74 354 86 Q 346 70 338 92"
+                d="M 382 106 Q 374 72 360 88 Q 350 66 338 96"
                 fill={COLORS.nekoEarTuft}
                 stroke={COLORS.nekoEarTuft}
                 strokeWidth={4}
@@ -666,53 +728,54 @@ export const NekoR6Mascot: React.FC<NekoR6MascotProps> = ({pose}) => {
               />
             </g>
 
-            {/* Soft rounded-square R6 head silhouette */}
-            <rect
-              x={174}
-              y={84}
-              width={212}
-              height={190}
-              rx={44}
+            {/* Rounded cute anime-R6 face silhouette with soft chin taper */}
+            <path
+              d="M 172 150 Q 172 80 280 80 Q 388 80 388 150 L 388 214 Q 388 258 326 270 Q 280 278 234 270 Q 172 258 172 214 Z"
               fill={COLORS.nekoSkin}
               stroke={COLORS.nekoInk}
-              strokeWidth={7.5}
+              strokeWidth={7}
+              strokeLinejoin="round"
             />
-            {/* Soft chin shading */}
+            {/* Soft jawline shading */}
             <path
-              d="M 186 232 Q 280 264 374 232 Q 370 268 332 268 L 228 268 Q 190 268 186 232 Z"
+              d="M 184 228 Q 280 264 376 228 Q 368 264 324 268 Q 280 274 236 268 Q 192 264 184 228 Z"
               fill={COLORS.nekoSkinShade}
               opacity={0.45}
             />
 
-            {/* Soft anime cheek blush */}
-            <ellipse cx={208} cy={222} rx={26} ry={14} fill="url(#blushGrad)" />
-            <ellipse cx={352} cy={222} rx={26} ry={14} fill="url(#blushGrad)" />
-            {/* Cute diagonal blush hash marks */}
-            <g stroke={COLORS.nekoBlush} strokeWidth={2.8} strokeLinecap="round" opacity={isScream ? 0.95 : 0.65}>
-              <line x1={196} y1={226} x2={200} y2={218} />
-              <line x1={206} y1={227} x2={210} y2={219} />
-              <line x1={216} y1={226} x2={220} y2={218} />
-              <line x1={340} y1={226} x2={344} y2={218} />
-              <line x1={350} y1={227} x2={354} y2={219} />
-              <line x1={360} y1={226} x2={364} y2={218} />
+            {/* Soft cheek blush ovals */}
+            <ellipse cx={206} cy={226} rx={29} ry={15} fill="url(#nekoCheekBlush)" />
+            <ellipse cx={354} cy={226} rx={29} ry={15} fill="url(#nekoCheekBlush)" />
+            <g
+              stroke={COLORS.nekoBlush}
+              strokeWidth={2.6}
+              strokeLinecap="round"
+              opacity={isScream ? 0.9 : 0.62}
+            >
+              <line x1={194} y1={230} x2={198} y2={222} />
+              <line x1={205} y1={231} x2={209} y2={223} />
+              <line x1={216} y1={230} x2={220} y2={222} />
+              <line x1={340} y1={230} x2={344} y2={222} />
+              <line x1={351} y1={231} x2={355} y2={223} />
+              <line x1={362} y1={230} x2={366} y2={222} />
             </g>
 
-            {/* Expressive glossy anime eyes */}
-            <AnimeEye cx={232} cy={190} expression={expression} isLeft={true} />
-            <AnimeEye cx={328} cy={190} expression={expression} isLeft={false} />
+            {/* Large expressive anime eyes */}
+            <AnimeEye cx={230} cy={190} expression={expression} isLeft={true} />
+            <AnimeEye cx={330} cy={190} expression={expression} isLeft={false} />
 
-            {/* Delicate Eyebrows */}
+            {/* Expressive Eyebrows */}
             {isScream ? (
               <>
                 <path
-                  d="M 196 146 Q 226 146 254 162"
+                  d="M 192 142 Q 224 142 256 160"
                   fill="none"
                   stroke={COLORS.nekoInk}
                   strokeWidth={8}
                   strokeLinecap="round"
                 />
                 <path
-                  d="M 364 146 Q 334 146 306 162"
+                  d="M 368 142 Q 336 142 304 160"
                   fill="none"
                   stroke={COLORS.nekoInk}
                   strokeWidth={8}
@@ -722,61 +785,61 @@ export const NekoR6Mascot: React.FC<NekoR6MascotProps> = ({pose}) => {
             ) : isHuss2 ? (
               <>
                 <path
-                  d="M 204 156 L 254 170"
+                  d="M 200 154 L 254 170"
                   stroke={COLORS.nekoInk}
-                  strokeWidth={6.5}
+                  strokeWidth={7}
                   strokeLinecap="round"
                 />
                 <path
-                  d="M 356 156 L 306 170"
+                  d="M 360 154 L 306 170"
                   stroke={COLORS.nekoInk}
-                  strokeWidth={6.5}
+                  strokeWidth={7}
                   strokeLinecap="round"
                 />
               </>
             ) : isHuss1 ? (
               <>
                 <path
-                  d="M 206 158 Q 230 156 252 162"
+                  d="M 204 157 Q 228 153 252 159"
                   fill="none"
                   stroke={COLORS.nekoInk}
-                  strokeWidth={5.5}
+                  strokeWidth={5.2}
                   strokeLinecap="round"
                 />
                 <path
-                  d="M 354 158 Q 330 156 308 162"
+                  d="M 356 155 Q 332 153 308 160"
                   fill="none"
                   stroke={COLORS.nekoInk}
-                  strokeWidth={5.5}
+                  strokeWidth={5.2}
                   strokeLinecap="round"
                 />
               </>
             ) : (
               <>
                 <path
-                  d="M 208 158 Q 230 154 250 158"
+                  d="M 206 156 Q 228 151 250 156"
                   fill="none"
                   stroke={COLORS.nekoInk}
-                  strokeWidth={4.5}
+                  strokeWidth={4.4}
                   strokeLinecap="round"
                 />
                 <path
-                  d="M 352 158 Q 330 154 310 158"
+                  d="M 354 156 Q 332 151 310 156"
                   fill="none"
                   stroke={COLORS.nekoInk}
-                  strokeWidth={4.5}
+                  strokeWidth={4.4}
                   strokeLinecap="round"
                 />
               </>
             )}
 
-            {/* Tiny cute pink triangle nose */}
-            <polygon points="275,212 285,212 280,218" fill="#FF7CA3" />
+            {/* Cute tiny pink nose */}
+            <polygon points="275.5,213 284.5,213 280,219" fill="#FF79A2" />
 
-            {/* Clean deadpan -> annoyed -> angry -> wide fanged "HUSS!" mouth swaps */}
+            {/* Expression mouths */}
             {expression === 'idle' && (
               <path
-                d="M 266 238 Q 280 237 294 238"
+                d="M 267 242 Q 280 241 293 242"
                 fill="none"
                 stroke={COLORS.nekoInk}
                 strokeWidth={4.5}
@@ -784,121 +847,159 @@ export const NekoR6Mascot: React.FC<NekoR6MascotProps> = ({pose}) => {
               />
             )}
             {isHuss1 && (
-              <>
+              <g>
+                {/* Slight side pout */}
                 <path
-                  d="M 262 238 Q 271 232 280 238 Q 289 232 298 238"
+                  d="M 262 243 Q 272 237 282 241 Q 290 238 296 240"
                   fill="none"
                   stroke={COLORS.nekoInk}
                   strokeWidth={5}
                   strokeLinecap="round"
-                  strokeLinejoin="round"
                 />
-                {/* Cute annoyed puff mark */}
+                {/* Cute huff puff */}
                 <path
-                  d="M 366 206 C 378 196, 386 206, 378 214"
+                  d="M 366 208 C 378 197, 388 208, 378 218"
                   fill="none"
                   stroke="#FFFFFF"
                   strokeWidth={5}
                   strokeLinecap="round"
-                  opacity={0.9}
+                  opacity={0.92}
                 />
-              </>
+              </g>
             )}
             {isHuss2 && (
-              <path
-                d="M 254 242 L 266 231 L 280 241 L 294 231 L 306 242"
-                fill="none"
-                stroke={COLORS.nekoInk}
-                strokeWidth={6}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+              <g>
+                {/* Crisp annoyed anime cat mouth (:3 grumpy frown) */}
+                <path
+                  d="M 258 242 Q 268 232 280 241 Q 292 232 302 242"
+                  fill="none"
+                  stroke={COLORS.nekoInk}
+                  strokeWidth={6}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {/* Tiny peeking fang */}
+                <polygon points="292,238 298,237 296,245" fill="#FFFFFF" stroke={COLORS.nekoInk} strokeWidth={1.5} />
+              </g>
             )}
             {isScream && (
               <g>
-                {/* Wide roaring cat mouth */}
+                {/* Wide roaring open fang mouth */}
                 <path
-                  d="M 234 228 Q 280 220 326 228 Q 332 264 280 266 Q 228 264 234 228 Z"
-                  fill="#8C1834"
+                  d="M 232 229 Q 280 218 328 229 Q 334 268 280 270 Q 226 268 232 229 Z"
+                  fill="#8A1835"
                   stroke={COLORS.nekoInk}
                   strokeWidth={5.5}
                   strokeLinejoin="round"
                 />
-                {/* Cute pink tongue */}
-                <ellipse cx={280} cy={254} rx={28} ry={9.5} fill="#FF7EA5" />
-                {/* Sharp cute anime fangs */}
-                <polygon points="244,228 259,227 251,246" fill="#FFFFFF" />
-                <polygon points="301,227 316,228 309,246" fill="#FFFFFF" />
+                <ellipse cx={280} cy={258} rx={29} ry={10} fill="#FF7EA7" />
+                <polygon points="242,229 258,228 250,248" fill="#FFFFFF" />
+                <polygon points="302,228 318,229 310,248" fill="#FFFFFF" />
               </g>
             )}
 
-            {/* Soft anime bangs + crown hair */}
+            {/* Layered curved anime bangs framing the forehead */}
             <path
-              d="M 164 166 Q 160 112 192 84 Q 230 62 280 62 Q 330 62 368 84 Q 400 112 396 166 Q 382 142 366 132 L 352 158 Q 340 132 324 128 L 306 162 Q 296 134 280 124 Q 264 134 254 162 L 236 128 Q 220 132 208 158 L 194 132 Q 178 142 164 166 Z"
-              fill="url(#hairGrad)"
+              d="M 158 176 Q 152 104 192 78 Q 230 56 280 56 Q 330 56 368 78 Q 408 104 402 176 Q 388 142 370 128 Q 368 152 356 162 Q 344 134 328 122 Q 320 148 306 164 Q 296 130 280 120 Q 264 130 254 164 Q 240 148 232 122 Q 216 134 204 162 Q 192 152 190 128 Q 172 142 158 176 Z"
+              fill="url(#nekoHairGrad)"
               stroke={COLORS.nekoInk}
               strokeWidth={6.5}
               strokeLinejoin="round"
             />
-            {/* Silky face-framing side locks */}
+            {/* Soft wispy center strand highlight */}
             <path
-              d="M 166 146 Q 154 222 172 292 L 194 258 Q 182 214 190 156 Z"
-              fill="url(#hairGrad)"
-              stroke={COLORS.nekoInk}
-              strokeWidth={5.5}
-              strokeLinejoin="round"
-            />
-            <path
-              d="M 394 146 Q 406 222 388 292 L 366 258 Q 378 214 370 156 Z"
-              fill="url(#hairGrad)"
-              stroke={COLORS.nekoInk}
-              strokeWidth={5.5}
-              strokeLinejoin="round"
-            />
-            {/* Glossy anime hair halo highlight */}
-            <path
-              d="M 206 108 Q 240 94 270 100"
+              d="M 274 88 Q 272 118 280 146 Q 288 118 286 88"
               fill="none"
-              stroke={COLORS.nekoHairSheen}
-              strokeWidth={9}
+              stroke={COLORS.nekoHairHighlight}
+              strokeWidth={4}
               strokeLinecap="round"
-              opacity={0.78}
+              opacity={0.45}
             />
-            <path
-              d="M 294 99 Q 324 94 354 108"
-              fill="none"
-              stroke={COLORS.nekoHairSheen}
-              strokeWidth={9}
-              strokeLinecap="round"
-              opacity={0.78}
-            />
-            <circle cx={282} cy={100} r={4.5} fill={COLORS.nekoHairSheen} opacity={0.85} />
 
-            {/* Cute pink ribbon hair clip on left bang */}
-            <g transform="translate(204, 120) rotate(-18)">
+            {/* Hime / face-framing side locks curving gently inward past jawline */}
+            <path
+              d="M 160 138 Q 146 218 164 294 Q 174 306 184 296 Q 176 240 186 154 Z"
+              fill="url(#nekoHairGrad)"
+              stroke={COLORS.nekoInk}
+              strokeWidth={5.5}
+              strokeLinejoin="round"
+            />
+            <path
+              d="M 400 138 Q 414 218 396 294 Q 386 306 376 296 Q 384 240 374 154 Z"
+              fill="url(#nekoHairGrad)"
+              stroke={COLORS.nekoInk}
+              strokeWidth={5.5}
+              strokeLinejoin="round"
+            />
+            {/* Side lock sheen */}
+            <path
+              d="M 166 196 Q 162 232 169 262"
+              fill="none"
+              stroke={COLORS.nekoHairHighlight}
+              strokeWidth={4}
+              strokeLinecap="round"
+              opacity={0.55}
+            />
+            <path
+              d="M 394 196 Q 398 232 391 262"
+              fill="none"
+              stroke={COLORS.nekoHairHighlight}
+              strokeWidth={4}
+              strokeLinecap="round"
+              opacity={0.55}
+            />
+
+            {/* Cel-shaded anime hair halo highlight arcs */}
+            <path
+              d="M 200 108 Q 236 89 270 96"
+              fill="none"
+              stroke={COLORS.nekoHairSheen}
+              strokeWidth={10}
+              strokeLinecap="round"
+              opacity={0.86}
+            />
+            <path
+              d="M 294 96 Q 328 89 360 108"
+              fill="none"
+              stroke={COLORS.nekoHairSheen}
+              strokeWidth={10}
+              strokeLinecap="round"
+              opacity={0.86}
+            />
+            <circle cx={282} cy={97} r={5} fill={COLORS.nekoHairSheen} opacity={0.92} />
+
+            {/* Cute ribbon hair clip on left bang */}
+            <g transform="translate(202, 118) rotate(-20)">
               <polygon
-                points="0,0 -16,-9 -14,9"
-                fill={COLORS.nekoSkirtTrim}
+                points="0,0 -17,-9 -15,9"
+                fill={COLORS.nekoRibbon}
                 stroke={COLORS.nekoInk}
                 strokeWidth={3.5}
                 strokeLinejoin="round"
               />
               <polygon
-                points="0,0 16,-9 14,9"
-                fill={COLORS.nekoSkirtTrim}
+                points="0,0 17,-9 15,9"
+                fill={COLORS.nekoRibbon}
                 stroke={COLORS.nekoInk}
                 strokeWidth={3.5}
                 strokeLinejoin="round"
               />
-              <circle cx={0} cy={0} r={4.5} fill="#FFFFFF" stroke={COLORS.nekoInk} strokeWidth={3} />
+              <circle
+                cx={0}
+                cy={0}
+                r={4.5}
+                fill="#FFFFFF"
+                stroke={COLORS.nekoInk}
+                strokeWidth={3}
+              />
             </g>
 
-            {/* Anger vein pop on Beat 2 & Scream */}
+            {/* Red anime anger vein mark on Beat 2 & Beat 3 */}
             {(isHuss2 || isScream) && (
               <g
-                transform={`translate(${isScream ? 358 : 350}, ${isScream ? 116 : 122}) scale(${isScream ? 1.28 : 0.92})`}
-                stroke="#FF3B5C"
-                strokeWidth={7}
+                transform={`translate(${isScream ? 364 : 352}, ${isScream ? 114 : 118}) scale(${isScream ? 1.32 : 1.0})`}
+                stroke="#FF3355"
+                strokeWidth={7.5}
                 strokeLinecap="round"
               >
                 <path d="M -16 -6 L -6 -6 L -6 -16" fill="none" />
