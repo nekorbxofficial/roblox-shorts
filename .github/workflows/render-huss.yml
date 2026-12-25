@@ -1,0 +1,97 @@
+name: Render NekoHussShort Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to create or update
+        required: false
+        default: v0.1.0-huss
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  render-and-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg fonts-liberation
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Render NekoHussShort
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts NekoHussShort out/neko_huss_short.mp4 \
+            --codec=h264 \
+            --pixel-format=yuv420p
+
+      - name: Verify render
+        run: |
+          chmod +x scripts/verify_reel.sh
+          ./scripts/verify_reel.sh out/neko_huss_short.mp4
+          sha256sum out/neko_huss_short.mp4
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: neko_huss_short
+          path: out/neko_huss_short.mp4
+          if-no-files-found: error
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          else
+            TAG="v0.1.0-huss"
+          fi
+
+          SHA256="$(sha256sum out/neko_huss_short.mp4 | awk '{print $1}')"
+          NOTES="Rendered 9:16 NekoHussShort export (1080x1920, 30fps, 15s, H.264 yuv420p, silent audio markers). SHA-256: \`${SHA256}\`"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/neko_huss_short.mp4 --clobber
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" out/neko_huss_short.mp4 \
+              --target "$TARGET_SHA" \
+              --title "${TAG} — NekoHussShort" \
+              --notes "$NOTES"
+          fi
+
+          gh release view "$TAG" --json url,tagName,assets
