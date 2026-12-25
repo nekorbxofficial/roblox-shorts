@@ -9,7 +9,8 @@ interface CaptionBandProps {
   offsetX?: number;
   offsetY?: number;
   rotateDeg?: number;
-  badgeText?: string;
+  strokeWidth?: number;
+  letterSpacing?: number;
 }
 
 /**
@@ -24,7 +25,8 @@ export const CaptionBand: React.FC<CaptionBandProps> = ({
   offsetX = 0,
   offsetY = 0,
   rotateDeg = 0,
-  badgeText,
+  strokeWidth = 10,
+  letterSpacing,
 }) => {
   return (
     <div
@@ -41,37 +43,17 @@ export const CaptionBand: React.FC<CaptionBandProps> = ({
         pointerEvents: 'none',
       }}
     >
-      {badgeText ? (
-        <div
-          style={{
-            marginBottom: 14,
-            padding: '8px 22px',
-            backgroundColor: 'rgba(13, 11, 16, 0.85)',
-            border: `4px solid ${COLORS.captionAlert}`,
-            borderRadius: 10,
-            color: COLORS.captionAlert,
-            fontFamily: FONT_FAMILY,
-            fontWeight: 900,
-            fontSize: 30,
-            letterSpacing: 4,
-            textTransform: 'uppercase',
-          }}
-        >
-          {badgeText}
-        </div>
-      ) : null}
-
       <div
         style={{
           fontFamily: FONT_FAMILY,
           fontWeight: 900,
           fontSize,
           lineHeight: 1,
-          letterSpacing: text === 'HUSS!' ? 6 : 2,
+          letterSpacing: letterSpacing ?? (text === 'HUSS!' ? 6 : 2),
           color,
-          WebkitTextStroke: `12px ${COLORS.outline}`,
+          WebkitTextStroke: `${strokeWidth}px ${COLORS.outline}`,
           paintOrder: 'stroke fill',
-          textShadow: `0 10px 0 ${COLORS.outline}`,
+          textShadow: `0 8px 0 ${COLORS.outline}`,
           transform: `translate(${offsetX}px, ${offsetY}px) rotate(${rotateDeg}deg) scale(${scale})`,
           textAlign: 'center',
           whiteSpace: 'nowrap',
